@@ -5,6 +5,20 @@ through 15 levels of geometric enemies and three bosses, then keep going in Over
 
 ![Four players on level 3](docs/images/02_level3_four_players.png)
 
+## Two looks, same game
+
+Pick a theme on the title screen (it's remembered next time):
+
+- **Neon Geometry:** glowing ships blasting geometric enemies in a dark arena.
+- **Storybook Critters:** four animal heroes (Bramble the bunny, Miso the cat, Pudding the
+  duckling and Moss the frog) walk around a meadow and throw seeds, feathers, berries, bees
+  and bouncy balls at mischievous critters, from Mushlings and Prickle hedgehogs to the
+  Old Stump, Mother Webweaver and the Night Owl. Shields become soap bubbles.
+
+The levels, enemies' behaviour, weapons, shields and respawn rules are identical in both.
+
+![Storybook Critters on level 3](docs/images/12_critters_level3_four_players.png)
+
 ## Download and play
 
 Get the latest zip from the [Releases page](https://github.com/sekka1/ShardStorm/releases).
@@ -19,8 +33,9 @@ again. (On newer macOS: try to open it once, then go to System Settings > Privac
 Security and click **Open Anyway**.)
 
 On the title screen, each player presses **A** on a controller or **Enter** on the
-keyboard to join, then **Start** or **Enter** begins the game. Left and right pick the
-starting level from any level you have already reached.
+keyboard to join, then **Start** or **Enter** begins the game. Up and down choose the
+start-level or theme row, and left and right change it. You can start at any level you
+have already reached.
 
 ## Controls
 
@@ -61,6 +76,9 @@ controllers plus one keyboard-and-mouse player.
 | ![Title screen](docs/images/01_title_lobby.png) | ![Level 7](docs/images/03_level7_minefield.png) |
 | ![The Lattice](docs/images/04_boss_lattice.png) | ![The Brood Mother](docs/images/05_boss_brood_mother.png) |
 | ![The Overmind](docs/images/06_boss_overmind.png) | ![Respawn choice](docs/images/07_game_over_respawn_choice.png) |
+| ![Critters title screen](docs/images/11_critters_title_lobby.png) | ![Critters level 7](docs/images/13_critters_level7_minefield.png) |
+| ![The Old Stump](docs/images/14_critters_boss_lattice.png) | ![Mother Webweaver](docs/images/15_critters_boss_brood_mother.png) |
+| ![The Night Owl](docs/images/16_critters_boss_overmind.png) | ![Critters respawn choice](docs/images/17_critters_game_over_respawn_choice.png) |
 
 ## Development
 

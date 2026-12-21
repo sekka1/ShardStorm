@@ -7,6 +7,7 @@ local Bot = require "src.bot"
 local P = require "src.player"
 local E = require "src.enemies"
 local L = require "src.levels"
+local Th = require "src.theme"
 local T = {}
 
 local fails, checks = 0, 0
@@ -30,6 +31,8 @@ function T.run(ctx)
   local seen, bosses = {}, {}
   print("Playing all " .. L.CAMPAIGN .. " levels with 4 computer pilots...")
   for lvl = 1, L.CAMPAIGN do
+    -- even levels are drawn in the Storybook Critters theme, odd ones in Neon Geometry
+    _G.applyTheme(lvl % 2 == 0 and "critters" or "neon")
     local g = botGame(lvl, 4, true)
     for _, p in ipairs(g.players) do p.wlevel = math.min(5, 1 + math.floor(lvl / 3)) end
     local steps, maxSteps, cleared, peak = 0, 60 * 420, false, 0
@@ -41,7 +44,7 @@ function T.run(ctx)
         if e.boss then bosses[e.kind] = bosses[e.kind] or "seen" end
       end
       peak = math.max(peak, #g.enemies)
-      if steps % 900 == 0 then ctx.draw(g) end
+      if steps % 300 == 0 then ctx.draw(g) end
       if g.state == "clear" or g.state == "victory" then cleared = true; break end
     end
     if g.bossDead and g.boss then bosses[g.boss.kind] = "beaten" end
@@ -49,6 +52,25 @@ function T.run(ctx)
   end
   for _, k in ipairs(E.order) do check(seen[k], "enemy kind appeared: " .. k) end
   for _, k in ipairs({ "lattice", "brood", "overmind" }) do check(bosses[k] == "beaten", "boss beaten: " .. k) end
+
+  print("Storybook Critters theme...")
+  for _, k in ipairs(E.order) do check(Th.names[k] ~= nil and Th.tips[k] ~= nil, "critter name and tip for " .. k) end
+  for _, k in ipairs({ "lattice", "brood", "overmind", "shard", "mine" }) do check(Th.names[k] ~= nil, "critter name for " .. k) end
+  for lvl = 5, 15, 5 do
+    _G.applyTheme("critters")
+    local gb = botGame(lvl, 4, true)
+    for _ = 1, 60 * 12 do gb:update(1 / 60) end
+    local ok = pcall(ctx.draw, gb)
+    check(ok and gb.boss ~= nil, "critter boss level " .. lvl .. " draws (" .. Th.levelName(gb.def) .. ")")
+  end
+  _G.applyTheme("critters")
+  local gt = botGame(3, 1, true)
+  local tp = gt.players[1]
+  tp.fireT = 0
+  P.fire(tp, gt)
+  local bt = gt.pbullets[#gt.pbullets]
+  check(bt.style == "seed" and math.abs(bt.vx * bt.life - 1150 * 1.2 * math.cos(tp.ang)) < 1, "thrown seeds keep the same range as neon shots")
+  _G.applyTheme("neon")
 
   print("Shields and lives...")
   local g = botGame(1, 1, false)

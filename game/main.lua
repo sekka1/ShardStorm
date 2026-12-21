@@ -8,10 +8,12 @@ local P = require "src.player"
 local Game = require "src.game"
 local Save = require "src.save"
 local Bot = require "src.bot"
+local Th = require "src.theme"
+local C = require "src.critters"
 local lg = love.graphics
 
 local state = "lobby"
-local lobby = { slots = {}, startLevel = 1 }
+local lobby = { slots = {}, startLevel = 1, row = 1 }
 local game, paused, pauseSel = nil, false, 1
 local fonts
 local clock = 0
@@ -19,6 +21,13 @@ local STEP = 1 / 60
 local acc = 0
 local mode = "play"
 local Shots, Test
+
+-- Switch the look of the game; the rules don't change.
+local function applyTheme(name)
+  Th.set(name)
+  F.glowAmt = Th.critters() and 0.18 or 1
+end
+_G.applyTheme = applyTheme
 
 local function hasArg(args, a) for _, v in ipairs(args) do if v == a then return true end end return false end
 
@@ -30,6 +39,7 @@ function love.load(args)
   if hasArg(args, "--shots") then mode = "shots" elseif hasArg(args, "--selftest") then mode = "test" end
   if mode ~= "play" then Save.enabled = false end
   Save.read()
+  applyTheme(Save.data.theme == 2 and "critters" or "neon")
   A.init()
   F.initGlow()
   F.initGrid()
@@ -102,8 +112,19 @@ local function updateLobby()
     for i = 1, 4 do if lobby.slots[i] then any = true end end
     if not any then love.event.quit() end
   end
-  if m.left then lobby.startLevel = math.max(1, lobby.startLevel - 1); A.play("menu") end
-  if m.right then lobby.startLevel = math.min(Save.data.best, lobby.startLevel + 1); A.play("menu") end
+  if m.up or m.down then lobby.row = (lobby.row == 1) and 2 or 1; A.play("menu") end
+  if m.left or m.right then
+    if lobby.row == 2 then
+      applyTheme(Th.next())
+      Save.data.theme = Th.critters() and 2 or 1
+      Save.write()
+    elseif m.left then
+      lobby.startLevel = math.max(1, lobby.startLevel - 1)
+    else
+      lobby.startLevel = math.min(Save.data.best, lobby.startLevel + 1)
+    end
+    A.play("menu")
+  end
 end
 
 -- game -------------------------------------------------------------------------
@@ -200,7 +221,7 @@ local function drawScene()
   lg.clear(0.012, 0.012, 0.035, 1)
   lg.setColor(1, 1, 1, 1)
   if state == "lobby" then
-    F.drawGrid()
+    if Th.critters() then C.drawBackground(clock) else F.drawGrid() end
     UI.drawLobby(lobby, fonts, clock)
   elseif game then
     game:drawWorld(fonts)

@@ -5,6 +5,7 @@ local U = require "src.util"
 local F = require "src.fx"
 local Game = require "src.game"
 local Bot = require "src.bot"
+local Th = require "src.theme"
 local S = {}
 local scenes, idx, phase, ctx = {}, 1, "setup", nil
 local DT = 1 / 60
@@ -60,7 +61,7 @@ local function bossFight(minT, extra)
   end
 end
 
-scenes = {
+local base = {
   { name = "01_title_lobby", setup = function()
     F.clear()
     F.initGrid()
@@ -103,6 +104,15 @@ scenes = {
     ctx.setState("game", g)
   end },
 }
+
+-- every scene is shot in both themes: 01-07 in Neon Geometry, 11-17 in Storybook Critters
+scenes = {}
+for _, theme in ipairs({ "neon", "critters" }) do
+  for i, sc in ipairs(base) do
+    local name = theme == "neon" and sc.name or ("1" .. sc.name:sub(2, 2) .. "_critters" .. sc.name:sub(3))
+    scenes[#scenes + 1] = { name = name, setup = function() _G.applyTheme(theme); sc.setup() end }
+  end
+end
 
 function S.start(c)
   ctx = c

@@ -3,6 +3,8 @@ local U = require "src.util"
 local P = require "src.player"
 local L = require "src.levels"
 local Save = require "src.save"
+local Th = require "src.theme"
+local C = require "src.critters"
 local lg = love.graphics
 local UI = {}
 
@@ -25,21 +27,32 @@ UI.glowText = glowText
 -- lobby ------------------------------------------------------------------------
 function UI.drawLobby(lobby, fonts, t)
   local W = U.W
-  glowText(fonts.huge, "SHARDSTORM", 0, 70, W, "center", { 0.45, 0.85, 1, 1 })
+  local crit = Th.critters()
+  glowText(fonts.huge, "SHARDSTORM", 0, 70, W, "center", crit and { 1, 0.85, 0.55, 1 } or { 0.45, 0.85, 1, 1 })
   lg.setFont(fonts.med)
-  lg.setColor(0.8, 0.8, 1, 0.8)
-  lg.printf("neon arena shooter  ·  1 to 4 players", 0, 200, W, "center")
+  lg.setColor(crit and 1 or 0.8, crit and 0.92 or 0.8, crit and 0.8 or 1, 0.85)
+  lg.printf(crit and "storybook critters  ·  1 to 4 players" or "neon arena shooter  ·  1 to 4 players", 0, 200, W, "center")
 
   for i = 1, 4 do
     local x = 130 + (i - 1) * 350
     local y = 280
     local slot = lobby.slots[i]
     local c = P.COLORS[i]
+    if crit then
+      lg.setColor(0.1, 0.07, 0.09, 0.72)
+      lg.rectangle("fill", x, y, 300, 300, 10)
+    end
     lg.setLineWidth(2)
     lg.setColor(c[1], c[2], c[3], slot and 0.9 or 0.25)
     lg.rectangle("line", x, y, 300, 300, 10)
     glowText(fonts.big, "P" .. i, x, y + 18, 300, "center", slot and c or { c[1], c[2], c[3], 0.35 })
-    if slot then
+    if slot and crit then
+      local wx = math.sin(t * 0.8 + i) * 30
+      C.drawHero(i, x + 150 + wx, y + 150, math.cos(t * 0.8 + i), 0.2, t + i, 60, 1, 2.3)
+      lg.setFont(fonts.small)
+      lg.setColor(c)
+      lg.printf(Th.heroes[i], x, y + 200, 300, "center")
+    elseif slot then
       lg.setColor(c)
       lg.setLineWidth(3)
       lg.polygon("line", U.shape(x + 150, y + 150, t * 1.5 + i, 36, P.SHIP))
@@ -64,28 +77,42 @@ function UI.drawLobby(lobby, fonts, t)
   local n = 0
   for i = 1, 4 do if lobby.slots[i] then n = n + 1 end end
   lg.setFont(fonts.med)
-  local sy = 620
-  lg.setColor(1, 1, 1, 0.9)
   local lvl = lobby.startLevel
-  local name = L.get(lvl).name
-  lg.printf("Start at level   <  " .. lvl .. "  ·  " .. name .. "  >", 0, sy, W, "center")
+  local rows = {
+    "Start at level   <  " .. lvl .. "  ·  " .. Th.levelName(L.get(lvl)) .. "  >",
+    "Theme   <  " .. Th.label[Th.current] .. "  >",
+  }
+  for r, text in ipairs(rows) do
+    local y = 598 + (r - 1) * 40
+    local on = (lobby.row or 1) == r
+    if on then
+      lg.setColor(crit and 1 or 0.45, crit and 0.85 or 0.85, crit and 0.5 or 1, 0.16)
+      lg.rectangle("fill", W / 2 - 360, y - 5, 720, 36, 8)
+    end
+    lg.setColor(1, 1, 1, on and 1 or 0.6)
+    lg.printf(text, 0, y, W, "center")
+  end
   lg.setFont(fonts.tiny)
-  lg.setColor(1, 1, 1, 0.5)
-  lg.printf("Left / right to pick any level you have reached (best: level " .. Save.data.best .. ")", 0, sy + 34, W, "center")
+  lg.setColor(1, 1, 1, 0.55)
+  lg.printf("Up / down to choose a row, left / right to change it (best level reached: " .. Save.data.best .. ")", 0, 680, W, "center")
   lg.setFont(fonts.med)
   if n > 0 then
     lg.setColor(0.5, 1, 0.7, 0.7 + 0.3 * math.sin(t * 4))
-    lg.printf("Press START or ENTER to play", 0, 690, W, "center")
+    lg.printf("Press START or ENTER to play", 0, 708, W, "center")
   else
-    lg.setColor(1, 1, 1, 0.5)
-    lg.printf("Join with any controller or the keyboard", 0, 690, W, "center")
+    lg.setColor(1, 1, 1, 0.6)
+    lg.printf("Join with any controller or the keyboard", 0, 708, W, "center")
   end
   lg.setFont(fonts.tiny)
   lg.setColor(0.75, 0.8, 1, 0.65)
   lg.printf("Controller: left stick move · right stick aim and fire (or RT) · LB / RB / LT nova bomb · START pause", 0, 760, W, "center")
   lg.printf("Keyboard + mouse: WASD move · mouse aim · left click fire (or arrow keys to aim and fire) · Space or right click nova · Esc pause", 0, 782, W, "center")
   lg.printf("F11 fullscreen · M music on/off · Best team score " .. Save.data.hi, 0, 804, W, "center")
-  lg.printf("Shields soak hits: each hit wears one segment away. Pick up + and S cells to repair. When a ship's shield is gone, the next hit destroys it.", 0, 840, W, "center")
+  if crit then
+    lg.printf("In this theme the heroes walk and throw things. Bubble shields soak hits: each hit pops one segment. Pick up + and S to repair. With no bubble left, the next hit knocks your hero out.", 0, 840, W, "center")
+  else
+    lg.printf("Shields soak hits: each hit wears one segment away. Pick up + and S cells to repair. When a ship's shield is gone, the next hit destroys it.", 0, 840, W, "center")
+  end
 end
 
 -- HUD --------------------------------------------------------------------------
@@ -113,8 +140,12 @@ function UI.drawHUD(g, fonts)
       lg.print("x" .. p.mult, x + 200, 10)
       -- lives
       for k = 1, math.min(5, p.lives) do
-        lg.setLineWidth(1.5)
-        lg.polygon("line", U.shape(x + 268 + (k - 1) * 20, 22, -math.pi / 2, 8, P.SHIP))
+        if Th.critters() then
+          C.heart(x + 268 + (k - 1) * 20, 20, 7, c, a)
+        else
+          lg.setLineWidth(1.5)
+          lg.polygon("line", U.shape(x + 268 + (k - 1) * 20, 22, -math.pi / 2, 8, P.SHIP))
+        end
       end
       -- shield
       lg.setFont(fonts.tiny)
@@ -146,7 +177,7 @@ function UI.drawHUD(g, fonts)
   end
   -- level label
   lg.setFont(fonts.tiny)
-  local t = g.def and (("LEVEL %d  ·  %s"):format(g.level, g.def.name)) or ""
+  local t = g.def and (("LEVEL %d  ·  %s"):format(g.level, Th.levelName(g.def))) or ""
   lg.setColor(1, 1, 1, 0.45)
   lg.printf(t, 0, U.AY + U.AH + 4, U.W, "center")
   -- boss bar
@@ -164,7 +195,7 @@ function UI.drawHUD(g, fonts)
     lg.setColor(b.color)
     lg.rectangle("fill", x, y + 22, w * hp / max, 10, 3)
     lg.setFont(fonts.small)
-    lg.printf(b.def.name, x, y, w, "center")
+    lg.printf(Th.enemyName(b.kind, b.def), x, y, w, "center")
   end
 end
 

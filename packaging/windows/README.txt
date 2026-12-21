@@ -6,7 +6,7 @@ HOW TO START
    If Windows shows 'Windows protected your PC', click More info, then Run anyway
    (the game isn't code-signed).
 3. On the title screen each player presses A (controller) or ENTER (keyboard + mouse)
-   to join, then START or ENTER to play. Left/right picks the start level.
+   to join, then START or ENTER to play.
 
 CONTROLS
 Controller: left stick move, right stick aim and fire (RT also fires),
@@ -20,6 +20,11 @@ Each ship has a 4-segment shield. Every hit wears a segment away; with no shield
 the next hit destroys the ship. Pickups: + (2 shield segments), S (full shield),
 P (gun level up, 5 levels), L/S/H/R special weapons for 16 seconds (Lance, Scatter,
 Seeker, Ricochet), B (extra nova bomb), 1UP (extra life).
+
+THEMES
+On the title screen, move to the Theme row (up/down) and press left/right to switch
+between Neon Geometry and Storybook Critters (animal heroes who walk and throw
+things). The rules are the same in both; your choice is remembered.
 
 LEVELS, BOSSES AND RESPAWNING
 15 levels. Bosses on levels 5, 10 and 15. After 15 you can continue into Overdrive.

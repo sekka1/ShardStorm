@@ -8,6 +8,8 @@ require "src.bosses"
 local P = require "src.player"
 local L = require "src.levels"
 local Save = require "src.save"
+local Th = require "src.theme"
+local C = require "src.critters"
 local lg = love.graphics
 
 local Game = {}
@@ -73,7 +75,7 @@ function Game:startLevel(n)
   end
   local title = "LEVEL " .. n
   if loop > 0 then title = title .. "  ·  OVERDRIVE " .. loop end
-  self:banner(title, def.name, 2.6, def.boss and { 1, 0.35, 0.35, 1 } or { 0.7, 0.9, 1, 1 })
+  self:banner(title, Th.levelName(def), 2.6, def.boss and { 1, 0.35, 0.35, 1 } or { 0.7, 0.9, 1, 1 })
   A.play("level", 0.6)
   if Save.data.best < n then Save.data.best = n; Save.write() end
 end
@@ -152,7 +154,7 @@ function Game:spawn(kind, x, y, opts)
   self.enemies[#self.enemies + 1] = e
   if d.tip and not self.seen[kind] then
     self.seen[kind] = true
-    self:tip("NEW: " .. string.upper(d.name) .. "  ·  " .. d.tip)
+    self:tip("NEW: " .. string.upper(Th.enemyName(kind, d)) .. "  ·  " .. Th.enemyTip(kind, d))
   end
   return e
 end
@@ -291,13 +293,13 @@ function Game:killEnemy(e, p)
       p.mult, p.multKills = p.mult + 1, 0
       F.text(p.x, p.y - 46, "x" .. p.mult, p.color)
     end
-    if e.score >= 200 then F.text(e.x, e.y - 10, tostring(math.floor(e.score * p.mult)), e.color) end
+    if e.score >= 200 then F.text(e.x, e.y - 10, tostring(math.floor(e.score * p.mult)), self:fxColor(e)) end
   end
   if e.boss then
     self:bossDown(e, p)
   else
-    F.explode(e.x, e.y, e.color, (d.heavy and 1.8) or (e.r > 15 and 1.1 or 0.8))
-    A.play("explode", d.heavy and 0.9 or 0.5, U.rf(0.85, 1.2))
+    F.explode(e.x, e.y, self:fxColor(e), (d.heavy and 1.8) or (e.r > 15 and 1.1 or 0.8))
+    A.play(Th.critters() and "poof" or "explode", d.heavy and 0.9 or 0.5, U.rf(0.85, 1.2))
     if d.heavy then F.shake(5) end
   end
   if d.death then d.death(e, self) end
@@ -308,17 +310,22 @@ function Game:killEnemy(e, p)
   end
 end
 
+function Game:fxColor(e)
+  if Th.critters() then return C.fxColor[e.kind] or e.color end
+  return e.color
+end
+
 function Game:bossDown(e, p)
   self.bossDead = true
-  F.explode(e.x, e.y, e.color, 5)
+  F.explode(e.x, e.y, self:fxColor(e), 5)
   F.explode(e.x, e.y, { 1, 1, 1, 1 }, 3)
   for i = 1, 6 do
     local a = i * PI2 / 6
-    F.explode(e.x + math.cos(a) * 80, e.y + math.sin(a) * 80, e.color, 1.5)
+    F.explode(e.x + math.cos(a) * 80, e.y + math.sin(a) * 80, self:fxColor(e), 1.5)
   end
   F.shake(22)
   A.play("big", 1)
-  self:banner(e.def.name .. " DESTROYED", "+" .. e.score .. " points", 2.5, { 1, 0.85, 0.4, 1 })
+  self:banner(Th.enemyName(e.kind, e.def) .. (Th.critters() and " IS DOWN" or " DESTROYED"), "+" .. e.score .. " points", 2.5, { 1, 0.85, 0.4, 1 })
   for _, k in ipairs({ "shieldfull", "power", "life", "bomb", "special" }) do
     self:dropPickup(e.x + U.rf(-60, 60), e.y + U.rf(-60, 60), k)
   end
@@ -335,7 +342,7 @@ function Game:damage(e, part, dmg, owner, bx, by)
     part.flash = 0.06
     if part.hp <= 0 and not part.dead then
       part.dead = true
-      F.explode(part.x, part.y, e.color, 1.3)
+      F.explode(part.x, part.y, self:fxColor(e), 1.3)
       A.play("explode", 0.8, 0.8)
       self:award(owner, 300)
       local any = false
@@ -463,7 +470,7 @@ function Game:updateLevel(dt)
     if not self.bossSpawned and self.levelT > 2.0 then
       self.bossSpawned = true
       self.boss = self:spawn(def.boss, U.AX + U.AW / 2, U.AY - 80, { instant = true })
-      self:banner("WARNING", def.name .. " APPROACHES", 2.5, { 1, 0.3, 0.3, 1 })
+      self:banner("WARNING", Th.levelName(def) .. " APPROACHES", 2.5, { 1, 0.3, 0.3, 1 })
       A.play("alarm", 0.9)
     end
     if self.boss and not self.bossDead then
@@ -574,7 +581,7 @@ function Game:collide()
               if not e.boss and not e.def.heavy then
                 e.vx, e.vy = e.vx + b.vx * 0.015, e.vy + b.vy * 0.015
               end
-              F.spark(b.x, b.y, -b.vx * 0.2, -b.vy * 0.2, e.color, 0.2, 2)
+              F.spark(b.x, b.y, -b.vx * 0.2, -b.vy * 0.2, self:fxColor(e), 0.2, 2)
               self:damage(e, nil, b.dmg, b.owner, b.x, b.y)
               if b.pierce then b.hits[e] = true else b.dead = true end
             end
@@ -679,6 +686,7 @@ end
 
 -- drawing --------------------------------------------------------------------
 function Game:drawWorld(fonts)
+  if Th.critters() then return self:drawCritters(fonts) end
   lg.push()
   lg.translate(F.sx, F.sy)
   local t = F.gridTint
@@ -740,6 +748,42 @@ function Game:drawWorld(fonts)
   lg.setBlendMode("alpha")
 
   for _, p in ipairs(self.players) do P.draw(p, fonts.tiny) end
+  F.drawTexts(fonts.small)
+  lg.setScissor()
+  lg.pop()
+end
+
+function Game:drawCritters(fonts)
+  lg.push()
+  lg.translate(F.sx, F.sy)
+  C.drawBackground(self.time)
+  lg.setScissor(U.AX - 2 + F.sx, U.AY - 2 + F.sy, U.AW + 4, U.AH + 4)
+  lg.setFont(fonts.small)
+  for _, pk in ipairs(self.pickups) do
+    if not (pk.life - pk.t < 3 and math.floor(pk.t * 8) % 2 == 0) then
+      local info = PICKUPS[pk.kind]
+      local c, label = info.color, info.label
+      if pk.kind == "special" then c = P.SPECIALS[pk.sp].color; label = P.SPECIALS[pk.sp].letter end
+      C.drawPickup(pk, info, label, c, fonts.small)
+    end
+  end
+  -- draw back to front so characters lower on screen overlap the ones behind them
+  local list = {}
+  for _, e in ipairs(self.enemies) do if not e.dead then list[#list + 1] = e end end
+  for _, p in ipairs(self.players) do if p.alive then list[#list + 1] = p end end
+  table.sort(list, function(a, b) return a.y < b.y end)
+  for _, o in ipairs(list) do
+    if o.slot then
+      C.drawPlayer(o, fonts.tiny, P)
+    elseif o.spawnT > 0 then
+      C.drawSpawn(o, 1 - o.spawnT / 0.7)
+    else
+      C.drawEnemy(o)
+    end
+  end
+  for _, b in ipairs(self.pbullets) do C.drawPlayerBullet(b) end
+  for _, b in ipairs(self.ebullets) do C.drawEnemyBullet(b) end
+  C.drawParticles(F)
   F.drawTexts(fonts.small)
   lg.setScissor()
   lg.pop()

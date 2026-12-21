@@ -84,3 +84,26 @@ describe("players", function()
     for _, k in ipairs(P.SPECIAL_KEYS) do assert.is_not_nil(P.SPECIALS[k]) end
   end)
 end)
+
+describe("themes", function()
+  local Th = require("src.theme")
+  it("gives every enemy kind and boss a Storybook Critters name", function()
+    for _, k in ipairs(E.order) do
+      assert.is_not_nil(Th.names[k], k)
+      assert.is_not_nil(Th.tips[k], k)
+    end
+    for _, k in ipairs({ "lattice", "brood", "overmind", "shard", "mine" }) do assert.is_not_nil(Th.names[k], k) end
+  end)
+  it("switches names with the theme and back", function()
+    Th.set("critters")
+    assert.are.equal("THE OLD STUMP", Th.levelName(L.defs[5]))
+    Th.set("neon")
+    assert.are.equal("THE LATTICE", Th.levelName(L.defs[5]))
+  end)
+  it("keeps thrown items' range equal to neon shots", function()
+    Th.set("critters")
+    local s, l = Th.projectileScale()
+    assert.is_true(math.abs(s * l - 1) < 1e-9)
+    Th.set("neon")
+  end)
+end)

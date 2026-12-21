@@ -1,6 +1,7 @@
 -- Player ships: movement, weapons, shields, lives and bombs.
 local U = require "src.util"
 local F = require "src.fx"
+local Th = require "src.theme"
 local lg = love.graphics
 local P = {}
 
@@ -41,9 +42,11 @@ function P.resetForLevel(p, full)
 end
 
 local function addBullet(G, p, x, y, a, spd, opts)
-  local b = { x = x, y = y, vx = math.cos(a) * spd, vy = math.sin(a) * spd, r = 5, dmg = 1,
-    owner = p, life = 1.2, color = p.color }
+  local sk, lk = Th.projectileScale()
+  local b = { x = x, y = y, vx = math.cos(a) * spd * sk, vy = math.sin(a) * spd * sk, r = 5, dmg = 1,
+    owner = p, life = 1.2, color = p.color, style = "seed" }
   if opts then for k, v in pairs(opts) do b[k] = v end end
+  b.life = b.life * lk
   G.pbullets[#G.pbullets + 1] = b
   return b
 end
@@ -56,24 +59,24 @@ function P.fire(p, G)
   if sp == "lance" then
     for k = -1, 1, 2 do
       addBullet(G, p, nx - s * 5 * k, ny + c * 5 * k, a, 1600, { dmg = 2, pierce = true, hits = {}, r = 4,
-        color = P.SPECIALS.lance.color, long = true })
+        color = P.SPECIALS.lance.color, long = true, style = "feather" })
     end
     p.fireT = 0.09
   elseif sp == "scatter" then
     for i = 1, 9 do
-      addBullet(G, p, nx, ny, a + U.rf(-0.32, 0.32), U.rf(900, 1250), { life = 0.38, color = P.SPECIALS.scatter.color })
+      addBullet(G, p, nx, ny, a + U.rf(-0.32, 0.32), U.rf(900, 1250), { life = 0.38, color = P.SPECIALS.scatter.color, style = "berry" })
     end
     p.fireT = 0.26
   elseif sp == "seeker" then
     for k = -1, 1, 2 do
       addBullet(G, p, nx, ny, a + k * 0.7, 620, { dmg = 3, homing = true, life = 2.0, r = 6,
-        color = P.SPECIALS.seeker.color })
+        color = P.SPECIALS.seeker.color, style = "bee" })
     end
     p.fireT = 0.2
   else
     local spd = 1150
     local opts = nil
-    if sp == "ricochet" then opts = { bounce = 3, life = 1.6, color = P.SPECIALS.ricochet.color } end
+    if sp == "ricochet" then opts = { bounce = 3, life = 1.6, color = P.SPECIALS.ricochet.color, style = "ball" } end
     local L = p.wlevel
     if L == 1 then
       addBullet(G, p, nx, ny, a, spd, opts)
@@ -90,7 +93,7 @@ function P.fire(p, G)
     end
     p.fireT = L >= 5 and 0.085 or 0.1
   end
-  G.audio.play("shoot", 0.35, 0.9 + p.slot * 0.08)
+  G.audio.play(Th.critters() and "throw" or "shoot", 0.35, 0.9 + p.slot * 0.08)
 end
 
 function P.update(p, G, inp, dt)

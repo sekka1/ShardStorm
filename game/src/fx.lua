@@ -1,6 +1,6 @@
 -- Particles, the reactive dot field, screen shake, floating text and glow.
 local U = require "src.util"
-local F = { parts = {}, texts = {}, rings = {}, shakeAmt = 0, sx = 0, sy = 0 }
+local F = { parts = {}, texts = {}, rings = {}, shakeAmt = 0, sx = 0, sy = 0, glowAmt = 1 }
 local MAXP = 3500
 local lg = love.graphics
 
@@ -210,11 +210,12 @@ function F.compose(x, y, s)
   lg.setColor(1, 1, 1, 1)
   lg.setBlendMode("alpha", "premultiplied")
   lg.draw(F.scene, x, y, 0, s, s)
-  if F.glowOn then
+  if F.glowOn and F.glowAmt > 0 then
+    local g = F.glowAmt
     lg.setBlendMode("add", "premultiplied")
-    lg.setColor(0.9, 0.9, 0.9, 0.9)
+    lg.setColor(0.9 * g, 0.9 * g, 0.9 * g, 0.9 * g)
     lg.draw(F.halfA, x, y, 0, s * 2, s * 2)
-    lg.setColor(1, 1, 1, 1)
+    lg.setColor(g, g, g, g)
     lg.draw(F.qA, x, y, 0, s * 4, s * 4)
     lg.draw(F.qA, x, y, 0, s * 4, s * 4)
   end

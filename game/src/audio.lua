@@ -52,10 +52,16 @@ local defs = {
     return (sin(2 * pi * f * t) + 0.3 * sin(4 * pi * f * t)) * 0.3 * (1 - p) end) end,
   spawn = function() return gen(0.16, function(t, p)
     return sin(2 * pi * (200 + 600 * p) * t) * 0.12 * (1 - p) end) end,
+  throw = function() local lp = 0 return gen(0.09, function(t, p)
+    lp = lp + (noise() - lp) * 0.3
+    return (lp * 0.5 + sin(2 * pi * (300 + 500 * p) * t) * 0.25) * (1 - p) ^ 2 * 0.5 end) end,
+  poof = function() local lp = 0 return gen(0.3, function(t, p)
+    lp = lp + (noise() - lp) * 0.2
+    return (lp * 0.9 + sin(2 * pi * (520 - 300 * p) * t) * 0.35) * (1 - p) ^ 2.5 end) end,
   menu = function() return gen(0.06, function(t, p) return sin(2 * pi * 880 * t) * 0.25 * (1 - p) end) end,
 }
 
-local minGap = { shoot = 0.07, hit = 0.03, explode = 0.04, spawn = 0.08, pickup = 0.05 }
+local minGap = { throw = 0.07, poof = 0.04, shoot = 0.07, hit = 0.03, explode = 0.04, spawn = 0.08, pickup = 0.05 }
 
 local function makeMusic()
   local bpm = 124

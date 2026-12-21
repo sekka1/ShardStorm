@@ -1,7 +1,7 @@
 # Developing Shardstorm
 
 Shardstorm is written in Lua for [LÖVE 11.5](https://love2d.org). There are no asset
-files: ships, enemies and effects are drawn in code, and all sound effects and the
+files: ships, critters, enemies and effects are drawn in code, and all sound effects and the
 music loop are generated when the game starts.
 
 ## Layout
@@ -19,6 +19,8 @@ music loop are generated when the game starts.
 | `game/src/fx.lua` | Particles, the reactive dot field, screen shake, floating text, glow shader |
 | `game/src/audio.lua` | Generated sound effects and music |
 | `game/src/ui.lua` | Title screen, HUD, boss bar, banners, menus |
+| `game/src/theme.lua` | The two looks (Neon Geometry, Storybook Critters): critter names, tips, thrown-item speed |
+| `game/src/critters.lua` | All Storybook Critters drawing: heroes, enemies, bosses, thrown items, meadow arena |
 | `game/src/save.lua` | `progress.txt`: highest level reached and best team score |
 | `game/src/bot.lua` | Computer pilots used by the self-test and screenshot scenes |
 | `game/src/selftest.lua` | The built-in self-test (`--selftest`) |
@@ -75,10 +77,11 @@ Settings are in `.busted` (it adds `game/` to the Lua path and loads the LÖVE s
   **Restart from level 1** resets the run
 - a normal run where ships can die plays for 90 seconds without errors
 
-It prints `PASS` / `FAIL` lines and ends with `SELFTEST: N checks, M failures`; the exit
+Even-numbered levels are drawn in the Storybook Critters theme and odd ones in Neon
+Geometry, and each critter boss is drawn and named. It prints `PASS` / `FAIL` lines and ends with `SELFTEST: N checks, M failures`; the exit
 code is non-zero on any failure. `tests/e2e/run.sh` runs it (under `xvfb-run` when there
-is no display), then runs `--shots`, which plays scripted scenes and saves 7 screenshots
-to `tests/e2e/screenshots/`.
+is no display), then runs `--shots`, which plays scripted scenes and saves 14 screenshots
+(7 per theme) to `tests/e2e/screenshots/`.
 
 ```sh
 tests/e2e/run.sh
@@ -114,6 +117,7 @@ the zips as workflow artifacts without releasing anything.
 
 ## Saves
 
-The game saves the highest level reached and the best team score in `progress.txt`:
+The game saves the highest level reached, the best team score and the chosen theme in
+`progress.txt`:
 `%APPDATA%\shardstorm\` on Windows, `~/Library/Application Support/shardstorm/` on
 macOS, `~/.local/share/love/shardstorm/` on Linux.

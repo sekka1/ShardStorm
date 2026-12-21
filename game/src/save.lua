@@ -1,6 +1,6 @@
 -- Progress file: highest level reached (for the start-level picker) and best team score.
 -- Stored in %APPDATA%\shardstorm\progress.txt on Windows.
-local S = { data = { best = 1, hi = 0 }, enabled = true }
+local S = { data = { best = 1, hi = 0, theme = 1 }, enabled = true }
 local FILE = "progress.txt"
 
 function S.read()
@@ -12,7 +12,7 @@ end
 
 function S.write()
   if not S.enabled then return end
-  pcall(love.filesystem.write, FILE, ("best=%d\nhi=%d\n"):format(S.data.best, S.data.hi))
+  pcall(love.filesystem.write, FILE, ("best=%d\nhi=%d\ntheme=%d\n"):format(S.data.best, S.data.hi, S.data.theme))
 end
 
 return S

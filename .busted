@@ -1,0 +1,10 @@
+return {
+  _all = {
+    lpath = "game/?.lua",
+    helper = "tests/unit/helper.lua",
+  },
+  default = {
+    ROOT = { "tests/unit" },
+    pattern = "_spec",
+  },
+}

@@ -1,0 +1,99 @@
+name: Release
+
+# Tests the game, builds it for Windows and macOS, and attaches
+# Shardstorm-Windows.zip and Shardstorm-macOS.zip to a GitHub release. Runs when:
+#   - you push a version tag such as v1.0.0 (a release is created for it)
+#   - you publish a release on the GitHub website (creating its tag there is fine)
+#   - you start it by hand from the Actions tab: a dry run that builds and
+#     tests, and keeps the zips as workflow artifacts without releasing them
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A release made on the website can also fire the tag push. Runs for the same
+# tag wait for each other, and the upload replaces the file, so that's harmless.
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests
+    uses: ./.github/workflows/tests.yml
+
+  build-windows:
+    name: Build Windows zip
+    needs: tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - name: Build
+        run: scripts/build.sh
+      - name: Check the zip
+        run: |
+          unzip -l build/Shardstorm-Windows.zip
+          for f in Shardstorm.exe SDL2.dll OpenAL32.dll love.dll lua51.dll mpg123.dll msvcp120.dll msvcr120.dll LOVE-license.txt README.txt; do
+            unzip -l build/Shardstorm-Windows.zip "Shardstorm/$f" > /dev/null || { echo "missing $f"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shardstorm-Windows
+          path: build/Shardstorm-Windows.zip
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS app
+    needs: tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - name: Build
+        run: scripts/build-macos.sh
+      - name: Check the app opens and passes the self-test
+        run: |
+          mkdir -p "$RUNNER_TEMP/mac-check"
+          ditto -x -k build/Shardstorm-macOS.zip "$RUNNER_TEMP/mac-check"
+          APP="$RUNNER_TEMP/mac-check/Shardstorm.app"
+          codesign --verify --deep --strict "$APP"
+          lipo -archs "$APP/Contents/MacOS/love"
+          perl -e 'alarm 900; exec @ARGV' "$APP/Contents/MacOS/love" --selftest | tee "$RUNNER_TEMP/selftest.log"
+          grep -qE '^SELFTEST: [0-9]+ checks, 0 failures' "$RUNNER_TEMP/selftest.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shardstorm-macOS
+          path: build/Shardstorm-macOS.zip
+          if-no-files-found: error
+
+  publish:
+    name: Attach to the release
+    needs: [build-windows, build-macos]
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Shardstorm-*
+          merge-multiple: true
+      - name: Create the release if it doesn't exist yet
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "Shardstorm $TAG" --generate-notes
+          fi
+      - name: Upload the Windows and macOS zips
+        run: gh release upload "$TAG" Shardstorm-Windows.zip Shardstorm-macOS.zip --clobber

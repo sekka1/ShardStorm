@@ -72,6 +72,23 @@ function T.run(ctx)
   check(bt.style == "seed" and math.abs(bt.vx * bt.life - 1150 * 1.2 * math.cos(tp.ang)) < 1, "thrown seeds keep the same range as neon shots")
   _G.applyTheme("neon")
 
+  print("Sounds...")
+  local A = require "src.audio"
+  for name in pairs(A.defs) do check(A.cdefs[name] ~= nil, "critter version of the " .. name .. " sound") end
+  Th.set("critters"); A.theme = "critters"
+  check(A.resolve("shoot") == "c_shoot" and A.resolve("explode") == "c_explode", "critter theme plays the critter sounds")
+  Th.set("neon"); A.theme = "neon"
+  check(A.resolve("shoot") == "shoot", "neon theme keeps the neon sounds")
+  local names = {}
+  for name in pairs(A.cdefs) do names[#names + 1] = name end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    local sd = A.cdefs[name]()
+    local peak, n = 0, sd:getSampleCount()
+    for i = 0, n - 1, 3 do peak = math.max(peak, math.abs(sd:getSample(i))) end
+    check(peak > 0.05 and peak <= 1, ("critter sound %-8s %.2fs, peak %.2f"):format(name, sd:getDuration(), peak))
+  end
+
   print("Shields and lives...")
   local g = botGame(1, 1, false)
   local p = g.players[1]

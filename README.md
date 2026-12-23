@@ -13,7 +13,9 @@ Pick a theme on the title screen (it's remembered next time):
 - **Storybook Critters:** four animal heroes (Bramble the bunny, Miso the cat, Pudding the
   duckling and Moss the frog) walk around a meadow and throw seeds, feathers, berries, bees
   and bouncy balls at mischievous critters, from Mushlings and Prickle hedgehogs to the
-  Old Stump, Mother Webweaver and the Night Owl. Shields become soap bubbles.
+  Old Stump, Mother Webweaver and the Night Owl. Shields become soap bubbles, and every
+  sound changes too: soft tosses, squeaky pops, bubble bursts, chimes, boings and a
+  music-box tune.
 
 The levels, enemies' behaviour, weapons, shields and respawn rules are identical in both.
 

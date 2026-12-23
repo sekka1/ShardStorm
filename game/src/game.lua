@@ -299,7 +299,7 @@ function Game:killEnemy(e, p)
     self:bossDown(e, p)
   else
     F.explode(e.x, e.y, self:fxColor(e), (d.heavy and 1.8) or (e.r > 15 and 1.1 or 0.8))
-    A.play(Th.critters() and "poof" or "explode", d.heavy and 0.9 or 0.5, U.rf(0.85, 1.2))
+    A.play("explode", d.heavy and 0.9 or 0.5, U.rf(0.85, 1.2))
     if d.heavy then F.shake(5) end
   end
   if d.death then d.death(e, self) end

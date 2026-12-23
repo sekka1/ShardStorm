@@ -26,6 +26,7 @@ local Shots, Test
 local function applyTheme(name)
   Th.set(name)
   F.glowAmt = Th.critters() and 0.18 or 1
+  A.setTheme(name)
 end
 _G.applyTheme = applyTheme
 

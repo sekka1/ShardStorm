@@ -93,7 +93,7 @@ function P.fire(p, G)
     end
     p.fireT = L >= 5 and 0.085 or 0.1
   end
-  G.audio.play(Th.critters() and "throw" or "shoot", 0.35, 0.9 + p.slot * 0.08)
+  G.audio.play("shoot", 0.35, 0.9 + p.slot * 0.08)
 end
 
 function P.update(p, G, inp, dt)

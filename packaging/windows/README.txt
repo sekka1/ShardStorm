@@ -24,7 +24,8 @@ Seeker, Ricochet), B (extra nova bomb), 1UP (extra life).
 THEMES
 On the title screen, move to the Theme row (up/down) and press left/right to switch
 between Neon Geometry and Storybook Critters (animal heroes who walk and throw
-things). The rules are the same in both; your choice is remembered.
+things, with their own cute sounds and music). The rules are the same in both;
+your choice is remembered.
 
 LEVELS, BOSSES AND RESPAWNING
 15 levels. Bosses on levels 5, 10 and 15. After 15 you can continue into Overdrive.

@@ -17,7 +17,7 @@ music loop are generated when the game starts.
 | `game/src/levels.lua` | The 15 levels and seeded wave generation; Overdrive loops after level 15 |
 | `game/src/input.lua` | Controllers (SDL gamepad mapping), keyboard + mouse, menu navigation |
 | `game/src/fx.lua` | Particles, the reactive dot field, screen shake, floating text, glow shader |
-| `game/src/audio.lua` | Generated sound effects and music |
+| `game/src/audio.lua` | Generated sound effects and music: a synth set for Neon Geometry and a cute set (bells, pops, boings, a music-box loop) for Storybook Critters |
 | `game/src/ui.lua` | Title screen, HUD, boss bar, banners, menus |
 | `game/src/theme.lua` | The two looks (Neon Geometry, Storybook Critters): critter names, tips, thrown-item speed |
 | `game/src/critters.lua` | All Storybook Critters drawing: heroes, enemies, bosses, thrown items, meadow arena |
